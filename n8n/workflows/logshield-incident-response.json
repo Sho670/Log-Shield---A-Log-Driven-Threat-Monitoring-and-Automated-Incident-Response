@@ -1,0 +1,242 @@
+{
+  "name": "LogSHIELD Incident Response",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "logshield-incident",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "LogSHIELD Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 340],
+      "webhookId": "logshield-incident"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "alert_id",
+              "name": "alert_id",
+              "type": "string",
+              "value": "={{$json.body.alert_id}}"
+            },
+            {
+              "id": "severity",
+              "name": "severity",
+              "type": "string",
+              "value": "={{$json.body.severity}}"
+            },
+            {
+              "id": "source_ip",
+              "name": "source_ip",
+              "type": "string",
+              "value": "={{$json.body.source_ip}}"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "string",
+              "value": "=[{{$json.body.severity}}] {{$json.body.title}} — {{$json.body.attack_type}} from {{$json.body.source_ip}} (risk {{$json.body.risk_score}}/100, confidence {{Math.round(($json.body.confidence_score || 0) * 100)}}%)"
+            },
+            {
+              "id": "mitigation",
+              "name": "mitigation",
+              "type": "string",
+              "value": "={{$json.body.suggested_mitigation}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-alert",
+      "name": "Format Alert Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "severity-critical",
+              "leftValue": "={{$json.severity}}",
+              "rightValue": "critical",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "severity-high",
+              "leftValue": "={{$json.severity}}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "is-critical",
+      "name": "Is Critical or High?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/settings/automation/block-ip",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "REPLACE_WITH_YOUR_AUTOMATION_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"ip_address\": $json.source_ip, \"reason\": $json.summary, \"alert_id\": $json.alert_id } }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "block-ip",
+      "name": "Block Source IP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "logshield-alerts@yourcompany.com",
+        "toEmail": "REPLACE_WITH_YOUR_SOC_EMAIL",
+        "subject": "=LogSHIELD Alert: {{$json.summary}}",
+        "text": "=A {{$json.severity}} severity alert was triggered by LogSHIELD.\n\n{{$json.summary}}\n\nSuggested mitigation:\n{{$json.mitigation}}\n\nAlert ID: {{$json.alert_id}}\nSource IP: {{$json.source_ip}}\n\nThis is an automated notification from your LogSHIELD Incident Response workflow.",
+        "options": {}
+      },
+      "id": "send-email",
+      "name": "Send Email Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [920, 480],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP account (set this up in n8n's Credentials)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## One-time setup (required before activating)\n\n**1. Automation Key** - open \"Block Source IP\" and replace\n`REPLACE_WITH_YOUR_AUTOMATION_API_KEY` with the same value as\n`AUTOMATION_API_KEY` in LogSHIELD's `.env`.\n\n**2. Email credentials** - open \"Send Email Alert\":\n- Replace `REPLACE_WITH_YOUR_SOC_EMAIL` with the real recipient.\n- Click the Credentials dropdown → **Create New Credential** → enter your\n  SMTP host/port/user/password (Gmail App Password, Mailgun, etc. all\n  work - n8n stores these encrypted in its own vault, separate from\n  LogSHIELD's `.env`).\n\nBoth nodes fire in parallel whenever a critical/high alert comes in: the\nIP gets blocked (real iptables rule on LogSHIELD's backend) AND the email\ngoes out, at the same time.\n\nWant Slack/Discord/Teams/SMS instead of or alongside email? Add another\nnode here, wired from the same \"true\" output of \"Is Critical or High?\".",
+        "height": 320,
+        "width": 380
+      },
+      "id": "notify-placeholder",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1160, 60]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"received\", \"alert_id\": $json.alert_id, \"notified\": $json.severity === \"critical\" || $json.severity === \"high\" } }}",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Respond to LogSHIELD",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [1160, 340]
+    }
+  ],
+  "connections": {
+    "LogSHIELD Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Alert Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Alert Summary": {
+      "main": [
+        [
+          {
+            "node": "Is Critical or High?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Critical or High?": {
+      "main": [
+        [
+          {
+            "node": "Block Source IP",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to LogSHIELD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Block Source IP": {
+      "main": [
+        [
+          {
+            "node": "Respond to LogSHIELD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
