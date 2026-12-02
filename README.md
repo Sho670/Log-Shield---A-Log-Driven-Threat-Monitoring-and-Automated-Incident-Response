@@ -1,0 +1,2 @@
+# Log-Shield---A-Log-Driven-Threat-Monitoring-and-Automated-Incident-Response
+ Log Shield is a self-hosted SIEM and incident response automation. It normalizes authentication, firewall, and other logs for analysis and a configurable machine learning model. Alerts can carry MITRE ATTCK technique tags and support analyst-directed threat intelligence. High and critical alerts can trigger instant email notification on the phone.
