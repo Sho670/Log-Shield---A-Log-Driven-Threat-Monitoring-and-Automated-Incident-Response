@@ -3,4 +3,8 @@
 #n8n WORKFLOW
 # OpenAI APIs
 # GOOGLE Gemini APIs
-# 
+# React.js
+# Node.js
+# MongoDB
+# Windows Logs
+# Operating Systems: Kali Linux, Windows 11
