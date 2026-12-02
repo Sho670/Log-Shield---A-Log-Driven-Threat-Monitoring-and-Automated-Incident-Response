@@ -1,0 +1,4 @@
+﻿timestamp,src_ip,user,message,severity
+2026-08-01T10:00:00,203.0.113.5,admin,Failed login attempt,high
+2026-08-01T10:05:00,198.51.100.23,root,SSH brute force detected,critical
+2026-08-01T10:10:00,192.0.2.15,bob,Successful login,info
