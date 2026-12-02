@@ -1,0 +1,139 @@
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------
+  # PostgreSQL - primary datastore
+  # ---------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: logshield_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-logshield}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-logshield_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-logshield}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-logshield}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - logshield_net
+
+  # ---------------------------------------------------------------
+  # Redis - cache, pub/sub for websockets, rate limiting
+  # ---------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: logshield_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - logshield_net
+
+  # ---------------------------------------------------------------
+  # Backend - FastAPI application
+  # ---------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: logshield_backend
+    restart: unless-stopped
+    # NET_ADMIN is required for the backend to enforce real IP blocks via
+    # iptables (see app/services/firewall.py). This only affects the
+    # backend container's own network stack, not your host machine or
+    # router - it protects LogSHIELD's API itself, nothing more.
+    cap_add:
+      - NET_ADMIN
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-logshield}:${POSTGRES_PASSWORD:-logshield_dev_password}@postgres:5432/${POSTGRES_DB:-logshield}
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+      # Live syslog receiver (UDP) - point rsyslog/syslog-ng on any server
+      # you want monitored at this host's IP, port 514, to forward logs
+      # here in real time. See README "Live Log Forwarding" section.
+      - "514:514/udp"
+    volumes:
+      - ./backend:/app
+      - backend_models:/app/app/ml/artifacts
+      - backend_reports:/app/app/generated_reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - logshield_net
+
+  # ---------------------------------------------------------------
+  # Frontend - Next.js application
+  # ---------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: logshield_frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - logshield_net
+
+  # ---------------------------------------------------------------
+  # n8n - workflow automation for incident response
+  # ---------------------------------------------------------------
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: logshield_n8n
+    restart: unless-stopped
+    environment:
+      # NOTE: n8n deprecated basic auth (N8N_BASIC_AUTH_*) starting in v1.0 -
+      # current versions always show an in-app "Set up owner account" screen
+      # on first launch instead. There is no supported env-var way to skip
+      # it for a fresh instance, so just create an account there the first
+      # time you open http://localhost:5678 - see n8n/README.md.
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: ${TZ:-UTC}
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - logshield_net
+
+networks:
+  logshield_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  n8n_data:
+  backend_models:
+  backend_reports:
