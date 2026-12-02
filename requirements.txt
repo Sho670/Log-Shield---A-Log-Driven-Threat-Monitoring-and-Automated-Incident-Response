@@ -1,1 +1,6 @@
-
+# Docker
+# PostgreSQL
+#n8n WORKFLOW
+# OpenAI APIs
+# GOOGLE Gemini APIs
+# 
