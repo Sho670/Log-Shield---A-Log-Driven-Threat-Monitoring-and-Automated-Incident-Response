@@ -68,3 +68,54 @@ Main Capabilities
 Project Vision
 
 To build an accessible, modular, and intelligent SIEM platform that helps security teams detect suspicious activities, investigate potential threats, and respond to security incidents efficiently.
+
+
+---
+
+❗ Problem Statement
+
+Modern IT environments generate enormous amounts of security-related log data from operating systems, applications, servers, firewalls, and network devices.
+
+Monitoring these logs manually is difficult because of several challenges:
+
+Logs are generated in different formats.
+
+Security events are distributed across multiple systems.
+
+Identifying suspicious authentication patterns requires continuous monitoring.
+
+Traditional rule-based detection may fail to identify certain unusual behaviors.
+
+Security analysts must correlate multiple events to understand an incident.
+
+Critical security alerts may go unnoticed without an effective notification mechanism.
+
+Threat intelligence investigation often requires switching between multiple tools.
+
+Incident response processes can involve repetitive manual tasks.
+
+Many existing enterprise SIEM solutions can also be expensive or complicated to deploy for smaller organizations, laboratories, and individual security researchers.
+
+Proposed Solution
+
+Log Shield addresses these challenges by providing a self-hosted security monitoring platform that:
+
+Collects logs from multiple sources.
+
+Converts heterogeneous logs into a common schema.
+
+Uses configurable machine learning models to identify suspicious behavior.
+
+Generates structured and prioritized security alerts.
+
+Associates alerts with relevant MITRE ATT&CK techniques.
+
+Supports analyst-directed threat intelligence enrichment.
+
+Automates selected incident response workflows.
+
+Sends immediate email notifications for high-priority security events.
+
+
+---
+
