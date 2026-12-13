@@ -1,16 +1,14 @@
 # Log-Shield---A-Log-Driven-Threat-Monitoring-and-Automated-Incident-Response
- Log Shield is a self-hosted SIEM and incident response automation. It normalizes authentication, firewall, and other logs for analysis and a configurable machine learning model. Alerts can carry MITRE ATTCK technique tags and support analyst-directed threat intelligence. High and critical alerts can trigger instant email notification on the phone.
 
+## 🛡️ Log Shield
 
-🛡️ Log Shield
-Self-Hosted Security Information and Event Management (SIEM) & Automated Incident Response Platform
 <p align="center">
 <strong>Centralized Log Monitoring | Machine Learning-Based Threat Detection | MITRE ATT&CK Mapping | Automated Incident Response</strong>
 </p>
 
 ---
 
-🛡️ Introduction
+## 🛡️ Introduction
 Log Shield is a self-hosted Security Information and Event Management (SIEM) platform designed to collect, normalize, analyze, and monitor security-related logs from multiple operating systems and network security sources.
 
 The primary objective of Log Shield is to provide centralized security monitoring with intelligent threat detection and incident response automation.
@@ -34,7 +32,7 @@ The platform is designed to be self-hosted using Docker, providing organizations
 
 ---
 
-Project Overview
+## Project Overview
 Log Shield aims to simplify security monitoring by combining log management, threat detection, alert prioritization, threat intelligence, and response automation into a centralized platform.
 
 Instead of manually inspecting logs from different systems, security analysts can use Log Shield to monitor security events through a unified dashboard.
@@ -65,14 +63,14 @@ Main Capabilities
 
 12.Self-hosted deployment using Docker.
 
-Project Vision
+# Project Vision
 
 To build an accessible, modular, and intelligent SIEM platform that helps security teams detect suspicious activities, investigate potential threats, and respond to security incidents efficiently.
 
 
 ---
 
-❗ Problem Statement
+## ❗ Problem Statement
 
 Modern IT environments generate enormous amounts of security-related log data from operating systems, applications, servers, firewalls, and network devices.
 
@@ -96,7 +94,7 @@ Incident response processes can involve repetitive manual tasks.
 
 Many existing enterprise SIEM solutions can also be expensive or complicated to deploy for smaller organizations, laboratories, and individual security researchers.
 
-Proposed Solution
+# Proposed Solution
 
 Log Shield addresses these challenges by providing a self-hosted security monitoring platform that:
 
@@ -122,7 +120,7 @@ Sends immediate email notifications for high-priority security events.
 🏗️ System Architecture
 Log Shield follows a modular architecture consisting of log collection, ingestion, normalization, detection, alert management, threat intelligence, and response automation components.
 
-High-Level Architecture
+# High-Level Architecture
 
 ```text
                 ┌───────────────────────────┐
@@ -202,7 +200,7 @@ High-Level Architecture
 
 ```
 
-Architecture Explanation
+# Architecture Explanation
 
 1. Log Sources
 
@@ -266,7 +264,7 @@ High and critical alerts can trigger email notifications that analysts can acces
 
 ---
 
-🧪 Testing
+## 🧪 Testing
 
 Testing is an important part of ensuring that Log Shield functions correctly.
 
