@@ -242,6 +242,29 @@ High and critical alerts can trigger email notifications that analysts can acces
 
 
 ---
+## 🧰 Tech Stack
+
+| Category | Technology | Description |
+|:---|:---|:---|
+| Frontend | React.js | User interface |
+| Backend | Node.js | Backend services |
+| Backend | FastAPI | Log processing APIs |
+| Database | PostgreSQL | Relational data storage |
+| Database | MongoDB | Log data storage |
+| Query Language | SQL | Database management |
+| Containerization | Docker | Application deployment |
+| Programming Language | Python | ML and log processing |
+| Machine Learning | Scikit-learn | ML implementation |
+| ML Algorithm | Decision Tree | Event classification |
+| ML Algorithm | Random Forest | Threat classification |
+| Automation | n8n | Workflow automation |
+| Operating System | Linux | System log monitoring |
+| Operating System | Windows | Event log monitoring |
+
+
+
+
+---
 
 🧪 Testing
 
