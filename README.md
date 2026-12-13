@@ -1,5 +1,5 @@
 
-## 🛡️ Log Shield--A-Log-Driven-Threat-Monitoring-and-Automated-Incident-Response 🛡️
+## 🛡️ Log Shield--A-Threat-Monitoring-and-Automated-Incident-Response 🛡️
 
 <p align="center">
 <strong>Centralized Log Monitoring | Machine Learning-Based Threat Detection | MITRE ATT&CK Mapping | Automated Incident Response</strong>
