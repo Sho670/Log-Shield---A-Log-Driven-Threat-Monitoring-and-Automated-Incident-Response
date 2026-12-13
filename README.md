@@ -381,3 +381,13 @@ Analyst Investigation
 
 ---
 
+
+⭐ Show Your Support
+If you found this project helpful:
+
+⭐ Star this repository
+
+📬 Contact
+Feel free to connect for collaboration or feedback!
+
+🔥 “Data is the new oil, but insights are the real fuel.”
