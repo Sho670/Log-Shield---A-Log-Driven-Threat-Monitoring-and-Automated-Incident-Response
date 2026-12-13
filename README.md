@@ -1,6 +1,5 @@
-# Log-Shield---A-Log-Driven-Threat-Monitoring-and-Automated-Incident-Response
 
-## 🛡️ Log Shield
+## 🛡️ Log Shield--A-Log-Driven-Threat-Monitoring-and-Automated-Incident-Response 🛡️
 
 <p align="center">
 <strong>Centralized Log Monitoring | Machine Learning-Based Threat Detection | MITRE ATT&CK Mapping | Automated Incident Response</strong>
@@ -117,7 +116,7 @@ Sends immediate email notifications for high-priority security events.
 
 ---
 
-🏗️ System Architecture
+## 🏗️ System Architecture
 Log Shield follows a modular architecture consisting of log collection, ingestion, normalization, detection, alert management, threat intelligence, and response automation components.
 
 # High-Level Architecture
@@ -270,7 +269,7 @@ Testing is an important part of ensuring that Log Shield functions correctly.
 
 The following testing categories are recommended.
 
-1. Unit Testing
+# 1. Unit Testing
    
 Test individual components independently.
 
@@ -288,7 +287,7 @@ Severity classification.
 
 Alert generation.
 
-2. Integration Testing
+# 2. Integration Testing
    
 Verify communication between different components.
 
@@ -306,7 +305,7 @@ Alert engine and n8n.
 
 Notification service and SMTP.
 
-3. Machine Learning Testing
+# 3. Machine Learning Testing
    
 Evaluate:
 
@@ -324,13 +323,13 @@ False-positive rate.
 
 False-negative rate.
 
-4. API Testing
+# 4. API Testing
    
 Test API functionality, validation, authentication, and error handling.
 
 FastAPI provides interactive API documentation through Swagger UI when enabled.
 
-5. Docker Testing
+# 5. Docker Testing
    
 Verify:
 
@@ -346,7 +345,7 @@ Restart behavior.
 
 Environment configuration.
 
-6. End-to-End Testing
+# 6. End-to-End Testing
    
 Validate the complete workflow:
 
